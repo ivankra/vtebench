@@ -1,6 +1,10 @@
-# vtebench
+# vtebench.c
 
-A tool for benchmarking terminal emulator PTY read performance.
+[vtebench.c](vtebench.c) is a self-contained single-file C port of
+[alacritty/vtebench](https://github.com/alacritty/vtebench),
+a tool for benchmarking terminal emulator PTY read performance.
+It produces the same results as the original Rust project and
+has no dependencies besides zlib.
 
 ## Disclaimer
 
@@ -10,19 +14,25 @@ frame rate or latency. The only factor this benchmark stresses is the speed at
 which a terminal reads from the PTY. If you do not understand what this means,
 please do not jump to any conclusions from the results of this benchmark.
 
+## Building
+
+```
+cc -O2 -o vtebench vtebench.c -lz -lm
+```
+
 ## Usage
 
-vtebench accepts benchmarks as executables and uses their stdout as benchmark
-payload. By default benchmarks are read from the `./benchmarks` directory, which
-contains a good selection of benchmarks already. Benchmarks in vtebench are
-defined as a directory with a `benchmark` and an optional `setup` executable.
-
-To just run all the default benchmarks in the repository, you can run the
-following after setting up a Rust toolchain:
+vtebench generates the payloads for all default benchmarks internally, so the
+binary is self-contained. Run it inside the terminal under test, with stdout
+connected directly to the terminal (never redirected):
 
 ```
-cargo run --release
+./vtebench
 ```
+
+Use `-b`/`--benchmarks` to run only a comma-separated subset, and `--help` to
+see all options. `--dump NAME` prints a benchmark's setup and payload without
+running it.
 
 ## Plotting
 
@@ -30,7 +40,7 @@ vtebench contains a script for automatically plotting results using `gnuplot`.
 To do this you first need to output the benchmark results in the `.dat` format:
 
 ```
-cargo run --release -- --dat results.dat
+./vtebench --dat results.dat
 ```
 
 After having generated the `.dat` file, you can then pass it to a script in the
@@ -51,15 +61,3 @@ And can plot detailed results using `detailed.sh`:
 ```
 ./gnuplot/detailed.sh *.dat output/
 ```
-
-## Contributing Benchmarks
-
-If you have found benchmarks that might provide insightful information, or show
-significant differences between different terminals and version, you can send a
-pull request to add them to the default benchmark collection.
-
-To do so, you just need to create a new directory in the `./benchmarks`
-directory and add a `benchmark` and an optional `setup` executable. The stdout
-of the benchmark will automatically be repeated to fill a reasonable minimum
-sample size, so make sure to take that into account and move everything into
-`setup` that should only be done once.

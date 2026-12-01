@@ -1,5 +1,0 @@
-#!/bin/sh
-
-# Write an escape-heavy vim ref test session.
-
-cat "$(dirname $0)/vim_session"

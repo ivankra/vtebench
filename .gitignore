@@ -1,2 +1,3 @@
-/target/
-**/*.rs.bk
+/vtebench
+*.o
+*.dat
